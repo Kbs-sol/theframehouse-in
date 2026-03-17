@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "photo-frame-store",
+  "compatibility_date": "2026-03-17",
+  "pages_build_output_dir": "./dist",
+  "compatibility_flags": ["nodejs_compat"]
+  // Supabase, Cashfree, Shiprocket secrets are set via:
+  //   npx wrangler pages secret put SUPABASE_URL --project-name photo-frame-store
+  //   npx wrangler pages secret put SUPABASE_ANON_KEY --project-name photo-frame-store
+  //   npx wrangler pages secret put SUPABASE_SERVICE_KEY --project-name photo-frame-store
+  //   npx wrangler pages secret put CASHFREE_APP_ID --project-name photo-frame-store
+  //   npx wrangler pages secret put CASHFREE_SECRET_KEY --project-name photo-frame-store
+  //   npx wrangler pages secret put SHIPROCKET_EMAIL --project-name photo-frame-store
+  //   npx wrangler pages secret put SHIPROCKET_PASSWORD --project-name photo-frame-store
+  // For local dev, use .dev.vars file
+}

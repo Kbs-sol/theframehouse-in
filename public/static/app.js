@@ -7,7 +7,8 @@ const Store = {
   cart: JSON.parse(localStorage.getItem('fs_cart') || '[]'),
   wishlist: JSON.parse(localStorage.getItem('fs_wishlist') || '[]'),
   user: JSON.parse(localStorage.getItem('fs_user') || 'null'),
-  customFrame: { photo: null, style: 'Classic Wood', size: '8x10', price: 799, photoUrl: '' }
+  customFrame: { photo: null, style: 'Classic Wood', size: '8x10', price: 799, photoUrl: '' },
+  recentlyViewed: JSON.parse(localStorage.getItem('fs_recently_viewed') || '[]')
 };
 
 // ── Init ──
@@ -16,7 +17,158 @@ document.addEventListener('DOMContentLoaded', () => {
   updateWishlistBadge();
   initRevealAnimations();
   initNavigation();
+  initSalesFunnels();
+  initKonamiCode();
+  
+  const path = window.location.pathname;
+  if (path === '/shop' || path.startsWith('/shop/')) {
+    initDynamicProducts();
+  } else if (path.startsWith('/product/')) {
+    initDynamicPDP();
+  } else if (path === '/' || path === '') {
+    initFeaturedProducts();
+  }
 });
+
+async function initDynamicProducts() {
+  const grid = document.getElementById('productGrid');
+  if (!grid) return;
+
+  try {
+    const category = window.location.pathname.split('/')[2];
+    const url = category ? `/api/products?category=${category}` : '/api/products';
+    const res = await fetch(url);
+    const products = await res.json();
+    
+    if (products.length > 0) {
+      grid.innerHTML = products.map(p => `
+        <div class="product-card group cursor-pointer" data-category="${p.category_slug}" data-price="${p.price}" data-name="${p.name}" onclick="navigateTo('/product/${p.slug}')">
+          <div class="relative aspect-[3/4] bg-frame-surface border border-frame-border rounded-xl overflow-hidden">
+            <div class="absolute inset-0 flex items-center justify-center product-image transition-transform duration-500">
+              ${p.main_image ? `<img src="${p.main_image}" alt="${p.name}" class="w-full h-full object-cover">` : `
+              <div class="w-24 h-32 sm:w-32 sm:h-44 bg-frame-surface-2 border-4 border-frame-border rounded flex items-center justify-center">
+                <i class="fas fa-image text-2xl sm:text-3xl text-frame-border"></i>
+              </div>`}
+            </div>
+            ${p.sale_price ? '<span class="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded z-10">SALE</span>' : ''}
+            <div class="absolute top-2 right-2">
+              <button class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-frame-bg/50 flex items-center justify-center text-frame-muted hover:text-red-400 transition-colors" onclick="event.stopPropagation(); toggleWishlistItem('${p.id}')">
+                <i class="${Store.wishlist.includes(p.id) ? 'fas' : 'far'} fa-heart text-xs sm:text-sm ${Store.wishlist.includes(p.id) ? 'text-red-400' : ''}"></i>
+              </button>
+            </div>
+            <div class="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-frame-bg">
+              <button class="quick-add w-full bg-frame-accent text-frame-bg text-[10px] sm:text-xs font-heading font-bold py-2 rounded-lg hover:bg-frame-accent-light transition-colors" onclick="event.stopPropagation(); addToCart('${p.id}', '${p.name}', ${p.sale_price || p.price})">
+                Add to Cart
+              </button>
+            </div>
+          </div>
+          <h3 class="font-heading text-xs sm:text-sm font-semibold text-frame-text truncate mt-2">${p.name}</h3>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="font-mono text-xs sm:text-sm font-bold text-frame-accent">Rs. ${p.sale_price || p.price}</span>
+            ${p.sale_price ? `<span class="font-mono text-[10px] sm:text-xs text-frame-muted line-through">Rs. ${p.price}</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+      
+      const countEl = document.getElementById('productCount');
+      if (countEl) countEl.textContent = `${products.length} products`;
+    }
+  } catch (err) {
+    console.error('Failed to load products:', err);
+  }
+}
+
+async function initFeaturedProducts() {
+  const grid = document.getElementById('featuredGrid');
+  if (!grid) return;
+
+  try {
+    const res = await fetch('/api/products?limit=4');
+    const products = await res.json();
+    
+    if (products.length > 0) {
+      grid.innerHTML = products.map(p => `
+        <div class="product-card group cursor-pointer" onclick="navigateTo('/product/${p.slug}')">
+          <div class="relative aspect-[3/4] bg-frame-surface border border-frame-border rounded-xl overflow-hidden">
+            <div class="absolute inset-0 flex items-center justify-center product-image transition-transform duration-500">
+              ${p.main_image ? `<img src="${p.main_image}" alt="${p.name}" class="w-full h-full object-cover">` : `
+              <div class="w-32 h-44 bg-frame-surface-2 border-4 border-frame-border rounded flex items-center justify-center">
+                <i class="fas fa-image text-3xl text-frame-border"></i>
+              </div>`}
+            </div>
+            <div class="absolute top-3 right-3">
+              <button class="w-8 h-8 rounded-full bg-frame-bg/50 flex items-center justify-center text-frame-muted hover:text-red-400 transition-colors" onclick="event.stopPropagation(); toggleWishlistItem('${p.id}')">
+                <i class="${Store.wishlist.includes(p.id) ? 'fas' : 'far'} fa-heart text-sm ${Store.wishlist.includes(p.id) ? 'text-red-400' : ''}"></i>
+              </button>
+            </div>
+            <div class="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-frame-bg">
+              <button class="quick-add w-full bg-frame-accent text-frame-bg text-xs font-heading font-bold py-2.5 rounded-lg hover:bg-frame-accent-light transition-colors" onclick="event.stopPropagation(); addToCart('${p.id}', '${p.name}', ${p.sale_price || p.price})">
+                Add to Cart <i class="fas fa-shopping-bag ml-1"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mt-3 px-1">
+            <h3 class="font-heading text-sm font-semibold text-frame-text">${p.name}</h3>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="font-mono text-sm font-bold text-frame-accent">Rs. ${p.sale_price || p.price}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+  } catch (err) {
+    console.error('Failed to load featured products:', err);
+  }
+}
+
+async function initDynamicPDP() {
+  const detail = document.getElementById('productDetail');
+  if (!detail) return;
+  const slug = detail.dataset.slug;
+  if (!slug) return;
+
+  try {
+    const res = await fetch(`/api/products/${slug}`);
+    const product = await res.json();
+    if (product.error) return;
+
+    // Update PDP UI
+    const titleEl = document.getElementById('pdpTitle');
+    const priceEl = document.getElementById('pdpPrice');
+    const origEl = document.getElementById('pdpOriginal');
+    const discEl = document.getElementById('pdpDiscount');
+    const catEl = document.getElementById('pdpCategory');
+    const breadEl = document.getElementById('pdpBreadcrumb');
+    const mainImg = document.getElementById('mainImage');
+    
+    if (titleEl) titleEl.textContent = product.name;
+    if (priceEl) priceEl.textContent = `Rs. ${product.sale_price || product.price}`;
+    if (catEl) catEl.textContent = product.category_name || 'Collection';
+    if (breadEl) breadEl.textContent = product.name;
+
+    if (product.sale_price) {
+      if (origEl) { origEl.textContent = `Rs. ${product.price}`; origEl.classList.remove('hidden'); }
+      if (discEl) { discEl.textContent = `${Math.round((1 - product.sale_price / product.price) * 100)}% OFF`; discEl.classList.remove('hidden'); }
+    } else {
+      if (origEl) origEl.classList.add('hidden');
+      if (discEl) discEl.classList.add('hidden');
+    }
+
+    if (mainImg && product.main_image) {
+      const imgCont = mainImg.querySelector('.inset-0');
+      if (imgCont) imgCont.innerHTML = `<img src="${product.main_image}" alt="${product.name}" class="w-full h-full object-cover">`;
+    }
+    
+    // Update description in accordion
+    const descEl = document.querySelectorAll('.accordion-content div')[0];
+    if (descEl && product.description) descEl.textContent = product.description;
+
+    // Track view
+    trackProductView(product.id, product.name, product.sale_price || product.price);
+  } catch (err) {
+    console.error('Failed to load PDP data:', err);
+  }
+}
 
 // ── Navigation (SPA-like with page transitions) ──
 function initNavigation() {
@@ -608,3 +760,103 @@ document.addEventListener('DOMContentLoaded', () => {
     countEl.textContent = `${count} products`;
   }
 });
+
+// ── Sales & Lead Funnels ──
+function initSalesFunnels() {
+  // 1. Exit Intent Detection
+  let exitShown = sessionStorage.getItem('fs_exit_shown') === 'true';
+  document.addEventListener('mouseleave', (e) => {
+    if (e.clientY <= 0 && !exitShown) {
+      const modal = document.getElementById('exitIntentModal');
+      if (modal) {
+        modal.classList.add('active');
+        exitShown = true;
+        sessionStorage.setItem('fs_exit_shown', 'true');
+      }
+    }
+  });
+
+  // 2. Floating Discount Bar
+  setTimeout(() => {
+    const bar = document.getElementById('floatingDiscountBar');
+    if (bar && !Store.cart.length) {
+      bar.classList.add('visible');
+    }
+  }, 10000);
+
+  // 3. Scarcity Logic (Randomly highlight "Low Stock")
+  const productCards = document.querySelectorAll('.product-card');
+  productCards.forEach((card, i) => {
+    // Only for some cards to make it believable
+    if ((i + 3) % 4 === 0) {
+      const imgContainer = card.querySelector('.relative.aspect-\\[3\\/4\\]');
+      if (imgContainer) {
+        const badge = document.createElement('div');
+        badge.className = 'absolute top-2 left-2 z-10';
+        badge.innerHTML = `<span class="badge-urgency">ONLY ${Math.floor(Math.random() * 5) + 2} LEFT</span>`;
+        imgContainer.appendChild(badge);
+      }
+    }
+  });
+
+  // 4. Update Progress Bar if on Cart page
+  if (window.location.pathname === '/cart') {
+    updateCartProgressBar();
+  }
+}
+
+function updateCartProgressBar() {
+  const total = getCartTotal();
+  const freeShippingThreshold = 999;
+  const progressBar = document.getElementById('cartProgressBar');
+  const progressText = document.getElementById('cartProgressText');
+  
+  if (progressBar && progressText) {
+    const percent = Math.min((total / freeShippingThreshold) * 100, 100);
+    progressBar.style.width = `${percent}%`;
+    
+    if (total < freeShippingThreshold) {
+      progressText.innerHTML = `Add <span class="text-frame-accent font-bold">Rs. ${freeShippingThreshold - total}</span> more for <span class="text-frame-accent uppercase font-black">Free Shipping</span>`;
+    } else {
+      progressText.innerHTML = `<i class="fas fa-truck-fast mr-2"></i> You've unlocked <span class="text-frame-accent uppercase font-black">Free Shipping!</span>`;
+    }
+  }
+}
+
+// Override saveCart to include progress bar update
+const originalSaveCart = saveCart;
+saveCart = function() {
+  originalSaveCart();
+  if (window.location.pathname === '/cart') {
+    updateCartProgressBar();
+  }
+};
+
+function trackProductView(productId, name, price) {
+  const view = { id: productId, name, price, timestamp: Date.now() };
+  Store.recentlyViewed = [view, ...Store.recentlyViewed.filter(v => v.id !== productId)].slice(0, 10);
+  localStorage.setItem('fs_recently_viewed', JSON.stringify(Store.recentlyViewed));
+}
+
+// ── Konami Code (Secret Admin Access) ──
+function initKonamiCode() {
+  const code = [
+    'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 
+    'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 
+    'b', 'a'
+  ];
+  let current = 0;
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === code[current]) {
+      current++;
+      if (current === code.length) {
+        current = 0;
+        showToast('🔓 Admin access triggered!');
+        setTimeout(() => navigateTo('/admin'), 1000);
+      }
+    } else {
+      current = 0;
+    }
+  });
+}

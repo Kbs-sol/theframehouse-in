@@ -129,11 +129,26 @@
 9. DELIVERY / RTO
    └── Final Shiprocket webhook → status: delivered/rto
    └── Order status updated accordingly
+
+10. ERROR HANDLING
+    └── Global onError catch → custom errorPage (HTML)
+    └── Global notFound catch → stylized notFoundPage (HTML)
+    └── API onError catch → JSON error response with unique Ref ID
 ```
 
 ---
 
-## 5. Folder Structure
+## 5. TypeScript & Environment Strategy
+
+To maintain a zero-friction development flow on diverse environments (Cloudflare Pages, Hono), the project uses a specific typing strategy for complex bindings:
+
+- **Complex Bindings (KV/R2)**: Typed as `any` in `src/index.tsx` and `src/api/index.ts`. This avoids dependency on `@cloudflare/workers-types` locally, which can cause conflict in non-worker environments like Vite dev-server.
+- **Global Objects**: Uses `globalThis.fetch`, `globalThis.console`, and `globalThis.URL` to ensure the TypeScript compiler correctly identifies target objects in the `DOM` and `ESNext` library scopes.
+- **Library Config**: `tsconfig.json` includes `DOM` and `DOM.Iterable` to provide standard web platform types (like `FileReader` for CSV imports) while remaining compatible with Hono's JSX.
+
+---
+
+## 6. Folder Structure
 
 ```
 photo-frame-store/
@@ -187,7 +202,7 @@ photo-frame-store/
 
 ---
 
-## 6. Setup Instructions
+## 7. Setup Instructions
 
 ### Prerequisites
 Create accounts on (all free tier):
@@ -268,7 +283,7 @@ Create accounts on (all free tier):
 
 ---
 
-## 7. Maintenance Guide
+## 8. Maintenance Guide
 
 ### Common Issues
 
@@ -278,8 +293,10 @@ Create accounts on (all free tier):
 | Webhook failures | Secret mismatch or URL change | Verify webhook URLs in Cashfree/Shiprocket dashboards |
 | Shiprocket token expired | KV cache miss | Token auto-refreshes; check KV if persistent |
 | Email not sending | Gmail App Password invalid | Regenerate at myaccount.google.com/apppasswords |
-| Build fails | TypeScript error | Check `npm run build` output, fix type errors |
+| Build fails | TypeScript error | Check `npm run build` output; ensure `globalThis` is used for fetch/console |
 | 404 on deployed site | Route not in dist | Ensure `npm run build` succeeds before deploy |
+| Type errors in worker | Missing KVNamespace | Use `any` type for bindings (see Section 5) |
+| CSV import fails | Incorrect Headers | Verify CSV headers match: `name`, `price`, `stock_qty` |
 
 ### Data Pruning
 - **Nightly job** archives orders > 90 days (delivered/cancelled)
@@ -302,7 +319,7 @@ Create accounts on (all free tier):
 
 ---
 
-## 8. API Reference
+## 9. API Reference
 
 ### Public Endpoints
 | Method | Path | Description |
@@ -348,7 +365,7 @@ Create accounts on (all free tier):
 
 ---
 
-## 9. Design Tokens
+## 10. Design Tokens
 
 | Token | Value | Usage |
 |-------|-------|-------|
@@ -367,7 +384,7 @@ Create accounts on (all free tier):
 
 ---
 
-## 10. Future Extensions (Phase 2)
+## 11. Future Extensions (Phase 2)
 
 - [ ] AR Preview — Live camera frame overlay using WebXR
 - [ ] Loyalty Points — Earn/redeem points on purchases
@@ -381,4 +398,6 @@ Create accounts on (all free tier):
 
 ---
 
-*Last updated: March 2026 · Photo Frame Store v1.0.0*
+---
+
+*Last updated: March 17, 2026 · Photo Frame Store v1.1.0 (Admin & Error UX Update)*

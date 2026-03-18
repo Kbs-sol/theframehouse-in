@@ -1,9 +1,12 @@
 import { PageContent } from './renderer'
 import { navbar, footer } from './components'
+import { CATEGORIES, TRUST_MARKERS, SITE_CONFIG } from '../constants'
 
 export function homePage(): PageContent {
   return {
-    title: 'Home',
+    title: 'Custom Photo Frames Online — Handmade Quality | The Frame House',
+    description: 'Shop premium handcrafted photo frames, gallery wall kits, and custom frames online in India. Transform your special moments into timeless art pieces today.',
+    keywords: 'custom photo frames online, handmade frames india, gallery wall kits, premium picture frames, supercar wall art, divine deity frames',
     content: `
 ${navbar()}
 
@@ -23,7 +26,7 @@ ${navbar()}
       <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.9] tracking-tight reveal-text">
         Frame Your<br>
         <span class="text-frame-accent">Memories</span><br>
-        In Art
+        Online
       </h1>
       <p class="text-frame-muted text-lg sm:text-xl max-w-lg font-body leading-relaxed reveal-text">
         Premium handcrafted photo frames. Each piece is a masterwork of design, elevating your moments into timeless elegance.
@@ -38,19 +41,19 @@ ${navbar()}
       </div>
       <div class="flex items-center gap-8 pt-4 reveal-text">
         <div>
-          <span class="font-display text-3xl font-bold text-frame-text">2000+</span>
+          <span class="font-display text-3xl font-bold text-frame-text">${TRUST_MARKERS.happyCustomers}</span>
           <p class="text-frame-muted text-xs font-mono mt-1">Happy Customers</p>
         </div>
         <div class="w-px h-10 bg-frame-border"></div>
         <div>
-          <span class="font-display text-3xl font-bold text-frame-text">50+</span>
+          <span class="font-display text-3xl font-bold text-frame-text">${TRUST_MARKERS.frameStyles}</span>
           <p class="text-frame-muted text-xs font-mono mt-1">Frame Styles</p>
         </div>
         <div class="w-px h-10 bg-frame-border"></div>
         <div>
-          <span class="font-display text-3xl font-bold text-frame-text">4.9</span>
+          <span class="font-display text-3xl font-bold text-frame-text">${TRUST_MARKERS.rating}</span>
           <p class="text-frame-muted text-xs font-mono mt-1">
-            <i class="fas fa-star text-frame-accent text-[10px]"></i> Rating
+            <i class="fas fa-star text-frame-accent text-[10px]"></i> Average Rating
           </p>
         </div>
       </div>
@@ -86,22 +89,18 @@ ${navbar()}
       <span class="font-mono text-xs text-frame-accent uppercase tracking-[0.3em]">Collections</span>
       <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-black mt-3 tracking-tight">Shop By Style</h2>
     </div>
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" id="categoryGrid">
-      ${['Classic Wooden|fas fa-tree|classic', 'Modern Minimal|fas fa-cube|modern', 'Vintage|fas fa-clock|vintage', 'Gallery Walls|fas fa-th|gallery', 'Collage|fas fa-grip-vertical|collage', 'Floating|fas fa-wind|floating']
-        .map(cat => {
-          const [name, icon, slug] = cat.split('|')
-          return `
-      <a href="/shop/${slug}" class="navigate group relative aspect-square bg-frame-surface border border-frame-border rounded-xl overflow-hidden hover:border-frame-accent/50 transition-all duration-300">
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4" id="categoryGrid">
+      ${CATEGORIES.map(cat => `
+      <a href="/shop/${cat.slug}" class="navigate group relative aspect-square bg-frame-surface border border-frame-border rounded-xl overflow-hidden hover:border-frame-accent/50 transition-all duration-300">
         <div class="absolute inset-0 bg-gradient-to-t from-frame-bg/90 to-transparent"></div>
         <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
           <div class="w-14 h-14 rounded-full bg-frame-accent/10 flex items-center justify-center mb-3 group-hover:bg-frame-accent/20 transition-colors">
-            <i class="${icon} text-frame-accent text-xl"></i>
+            <i class="${cat.icon} text-frame-accent text-xl"></i>
           </div>
-          <h3 class="font-heading font-semibold text-sm text-frame-text">${name}</h3>
+          <h3 class="font-heading font-semibold text-sm text-frame-text">${cat.name}</h3>
           <span class="text-[10px] font-mono text-frame-muted mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Explore →</span>
         </div>
-      </a>`
-        }).join('')}
+      </a>`).join('')}
     </div>
   </div>
 </section>
@@ -140,6 +139,9 @@ ${navbar()}
             ${Array.from({length: 5}, (_, s) => `<i class="fas fa-star text-[10px] ${s < 4 ? 'text-frame-accent' : 'text-frame-border'}"></i>`).join('')}
             <span class="text-[10px] text-frame-muted ml-1">(${12 + i * 3})</span>
           </div>
+          <div class="mt-2">
+            <span class="text-[10px] font-mono text-red-400 font-bold"><i class="fas fa-fire mr-1"></i>Selling Fast</span>
+          </div>
         </div>
       </div>`).join('')}
       ${/* Duplicate for seamless loop */ Array.from({length: 8}, (_, i) => `
@@ -170,10 +172,10 @@ ${navbar()}
     <div class="space-y-6 reveal-text">
       <span class="font-mono text-xs text-frame-accent uppercase tracking-[0.3em]">Made For You</span>
       <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-black leading-[0.95]">
-        Design Your<br><span class="text-frame-accent">Perfect</span> Frame
+        Custom Frames<br><span class="text-frame-accent">Handcrafted</span> for You
       </h2>
       <p class="text-frame-muted text-lg leading-relaxed max-w-lg">
-        Upload your photo, choose a frame style and size, preview it live, and order — all in 4 simple steps. Every custom frame is handcrafted just for you.
+        Upload your photo, choose a frame style and size, preview it live, and order — all in 4 simple steps. Every custom frame is handcrafted with surgical precision.
       </p>
       <div class="grid grid-cols-2 gap-4 py-4">
         <div class="flex items-start gap-3">
@@ -290,23 +292,31 @@ ${navbar()}
 </section>
 
 <!-- ══════ SECTION 6: LEAD MAGNET ══════ -->
-<section class="py-24 px-4 bg-frame-surface" id="leadMagnetSection">
-  <div class="max-w-3xl mx-auto text-center reveal-text">
-    <span class="font-mono text-xs text-frame-accent uppercase tracking-[0.3em]">Exclusive Offer</span>
-    <h2 class="font-display text-4xl sm:text-5xl font-black mt-3 mb-4">Get 15% Off Your First Order</h2>
-    <p class="text-frame-muted text-lg mb-8 max-w-xl mx-auto">
-      Join 2,000+ frame lovers. Get styling tips, early access to new collections, and a welcome discount.
+<section class="py-24 px-4 bg-frame-surface relative overflow-hidden" id="leadMagnetSection">
+  <div class="absolute top-0 right-0 w-96 h-96 bg-frame-accent/5 rounded-full blur-3xl -mr-48 -mt-24"></div>
+  <div class="absolute bottom-0 left-0 w-72 h-72 bg-frame-accent/5 rounded-full blur-3xl -ml-36 -mb-18"></div>
+  
+  <div class="max-w-3xl mx-auto text-center relative z-10 reveal-text">
+    <div class="w-16 h-16 rounded-2xl bg-frame-accent/10 flex items-center justify-center mx-auto mb-6">
+      <i class="fas fa-envelope-open-text text-frame-accent text-2xl"></i>
+    </div>
+    <span class="font-mono text-xs text-frame-accent uppercase tracking-[0.3em] font-bold">VIP Invitation</span>
+    <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-black mt-3 mb-6">Get 15% Off Your First Order</h2>
+    <p class="text-frame-muted text-lg mb-10 max-w-xl mx-auto leading-relaxed">
+      Join <span class="text-frame-text font-bold">2,450+ happy decorators</span>. Get exclusive styling tips, early access to new collections, and a special welcome discount.
     </p>
-    <form class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto" id="leadForm" onsubmit="return handleLeadCapture(event)">
-      <input type="text" name="name" placeholder="Your Name" required
-        class="flex-1 bg-frame-surface-2 border border-frame-border rounded-lg px-4 py-3 text-sm text-frame-text placeholder-frame-muted font-body">
-      <input type="email" name="email" placeholder="your@email.com" required
-        class="flex-1 bg-frame-surface-2 border border-frame-border rounded-lg px-4 py-3 text-sm text-frame-text placeholder-frame-muted font-body">
-      <button type="submit" class="btn-magnetic bg-frame-accent text-frame-bg font-heading font-bold text-sm px-8 py-3 rounded-lg hover:bg-frame-accent-light transition-colors whitespace-nowrap">
-        Get 15% Off
+    <form class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto bg-frame-bg p-2 rounded-xl border border-frame-border shadow-2xl" id="leadForm" onsubmit="return handleLeadCapture(event)">
+      <input type="email" name="email" placeholder="Enter your email" required
+        class="flex-1 bg-transparent border-none rounded-lg px-4 py-3 text-sm text-frame-text placeholder-frame-muted font-body focus:ring-0">
+      <button type="submit" class="btn-magnetic bg-frame-accent text-frame-bg font-heading font-black text-sm uppercase px-8 py-3.5 rounded-lg hover:bg-frame-accent-light transition-all whitespace-nowrap">
+        Claim 15% Discount
       </button>
     </form>
-    <p class="text-frame-muted text-xs mt-4"><i class="fas fa-lock mr-1"></i>No spam. Unsubscribe anytime.</p>
+    <div class="flex items-center justify-center gap-6 mt-8">
+      <p class="text-[10px] text-frame-muted flex items-center gap-2"><i class="fas fa-check text-green-500"></i> No Spam</p>
+      <p class="text-[10px] text-frame-muted flex items-center gap-2"><i class="fas fa-check text-green-500"></i> Instant Delivery</p>
+      <p class="text-[10px] text-frame-muted flex items-center gap-2"><i class="fas fa-check text-green-500"></i> Unsubscribe Anytime</p>
+    </div>
   </div>
 </section>
 

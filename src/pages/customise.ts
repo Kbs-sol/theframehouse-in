@@ -1,9 +1,10 @@
 import { PageContent } from './renderer'
 import { navbar, footer } from './components'
+import { FRAME_STYLES, CUSTOM_SIZES, SITE_CONFIG } from '../constants'
 
 export function customisePage(): PageContent {
   return {
-    title: 'Custom Frame Builder',
+    title: 'Custom Frame Builder — Design Your Perfect Frame Online',
     content: `
 ${navbar()}
 
@@ -55,26 +56,20 @@ ${navbar()}
           <div>
             <h3 class="font-heading text-lg font-semibold text-frame-text mb-4">Select Frame Style</h3>
             <div class="grid grid-cols-2 gap-3 mb-6" id="frameStyleGrid">
-              ${['Classic Wood|#8B6914', 'Dark Walnut|#3E2723', 'Matte Black|#1A1A1A', 'Pure White|#F5F5F5', 'Gold Leaf|#C8A96E', 'Silver Brush|#A0A0A0', 'Bamboo|#D4A459', 'Oak Natural|#B8860B'].map((f, i) => {
-                const [name, color] = f.split('|')
-                return `
-              <button class="flex items-center gap-3 p-3 bg-frame-surface-2 border ${i === 0 ? 'border-frame-accent' : 'border-frame-border'} rounded-lg text-left hover:border-frame-accent/50 transition-colors" onclick="selectCustomFrame(this, '${name}')">
-                <div class="w-8 h-8 rounded-md flex-shrink-0" style="background:${color};border:2px solid rgba(255,255,255,0.1)"></div>
-                <span class="font-heading text-xs font-semibold text-frame-text">${name}</span>
-              </button>`
-              }).join('')}
+              ${FRAME_STYLES.map((f, i) => `
+              <button class="flex items-center gap-3 p-3 bg-frame-surface-2 border ${i === 0 ? 'border-frame-accent' : 'border-frame-border'} rounded-lg text-left hover:border-frame-accent/50 transition-colors" onclick="selectCustomFrame(this, '${f.name}', '${f.color}')">
+                <div class="w-8 h-8 rounded-md flex-shrink-0" style="background:${f.color};border:2px solid rgba(255,255,255,0.1)"></div>
+                <span class="font-heading text-xs font-semibold text-frame-text">${f.name}</span>
+              </button>`).join('')}
             </div>
 
             <h3 class="font-heading text-lg font-semibold text-frame-text mb-4">Select Size</h3>
             <div class="grid grid-cols-3 gap-2" id="frameSizeGrid">
-              ${['6x8|Rs. 599', '8x10|Rs. 799', '8x12|Rs. 899', '10x14|Rs. 1,099', '12x16|Rs. 1,399', 'A3|Rs. 1,599'].map((s, i) => {
-                const [size, price] = s.split('|')
-                return `
-              <button class="p-3 border ${i === 1 ? 'border-frame-accent bg-frame-accent/10' : 'border-frame-border'} rounded-lg text-center hover:border-frame-accent/50 transition-colors" onclick="selectCustomSize(this, '${size}', '${price}')">
-                <span class="font-mono text-sm font-bold text-frame-text block">${size}</span>
-                <span class="text-[10px] text-frame-muted">${price}</span>
-              </button>`
-              }).join('')}
+              ${CUSTOM_SIZES.map((s, i) => `
+              <button class="p-3 border ${i === 1 ? 'border-frame-accent bg-frame-accent/10' : 'border-frame-border'} rounded-lg text-center hover:border-frame-accent/50 transition-colors" onclick="selectCustomSize(this, '${s.size}', '${SITE_CONFIG.currencySymbol} ${s.price}')">
+                <span class="font-mono text-sm font-bold text-frame-text block">${s.size}</span>
+                <span class="text-[10px] text-frame-muted">${SITE_CONFIG.currencySymbol} ${s.price}</span>
+              </button>`).join('')}
             </div>
           </div>
 
@@ -105,13 +100,18 @@ ${navbar()}
         <div class="max-w-2xl mx-auto">
           <div class="bg-frame-surface border border-frame-border rounded-2xl p-8">
             <h3 class="font-heading text-xl font-semibold text-frame-text mb-6 text-center">Your Custom Frame</h3>
-            <div class="aspect-[4/5] bg-frame-surface-2 border border-frame-border rounded-xl overflow-hidden relative mb-6 max-w-md mx-auto" id="finalPreview">
+            <div class="aspect-[4/5] bg-frame-surface-2 border border-frame-border rounded-xl overflow-hidden relative mb-4 max-w-md mx-auto" id="finalPreview">
               <div class="absolute inset-4 border-8 border-[#8B6914] rounded" id="finalFrameOverlay">
                 <div class="w-full h-full bg-frame-surface-2 overflow-hidden flex items-center justify-center">
                   <img id="finalPreviewImg" class="hidden w-full h-full object-cover" alt="Final preview">
                   <i class="fas fa-image text-4xl text-frame-border" id="finalPreviewPlaceholder"></i>
                 </div>
               </div>
+            </div>
+            <div class="flex justify-center mb-6">
+              <button class="bg-frame-surface border border-frame-border text-frame-text text-xs font-heading font-semibold py-2 px-4 rounded-lg hover:border-frame-accent transition-colors flex items-center gap-2" onclick="downloadPreview()">
+                <i class="fas fa-download"></i> Download Preview
+              </button>
             </div>
             <div class="space-y-3">
               <div class="flex justify-between text-sm">

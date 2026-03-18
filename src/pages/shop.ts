@@ -3,8 +3,22 @@ import { navbar, footer } from './components'
 
 export function shopPage(category?: string): PageContent {
   const categoryTitle = category ? category.charAt(0).toUpperCase() + category.slice(1) : 'All'
+  
+  let seoDesc = 'Discover our curated collection of premium photo frames. Handcrafted elegance for every memory.'
+  let seoKeywords = 'photo frames, premium frames, home decor, india'
+
+  if (category === 'supercars') {
+    seoDesc = 'Level up your room with our Hypercar & Supercar photo frames. Featuring Lamborghini, Ferrari, JDM, and F1 art for the ultimate car enthusiast.'
+    seoKeywords = 'lamborghini frames, supercar wall art, hypercar posters, jdm car frames, f1 art, car decor gen z, luxury auto frames'
+  } else if (category === 'divine') {
+    seoDesc = 'Bring peace and spirituality to your home with our Divine Photo Frames. Featuring Lord Krishna, Ganesha, Shiva, and sacred Puranic art.'
+    seoKeywords = 'radha krishna frames, hindu god photo frames, spiritual home decor, vedic art, shiva wall art, ganeshji frame, purana stories'
+  }
+
   return {
     title: `Shop ${categoryTitle} Frames`,
+    description: seoDesc,
+    keywords: seoKeywords,
     content: `
 ${navbar()}
 
@@ -17,7 +31,7 @@ ${navbar()}
       <span class="text-frame-text">Shop${category ? ` / ${categoryTitle}` : ''}</span>
     </div>
     <h1 class="font-display text-4xl sm:text-5xl font-black">${category ? categoryTitle + ' Frames' : 'All Frames'}</h1>
-    <p class="text-frame-muted text-lg mt-2">Discover our curated collection of premium photo frames</p>
+    <p class="text-frame-muted text-lg mt-2">${category === 'supercars' ? 'High-performance art for high-performance rooms.' : category === 'divine' ? 'Sacred art to elevate your spiritual space.' : 'Discover our curated collection of premium photo frames'}</p>
   </div>
 </section>
 
@@ -39,7 +53,7 @@ ${navbar()}
           <div class="bg-frame-surface border border-frame-border rounded-xl p-5">
             <h3 class="font-heading text-sm font-semibold text-frame-text mb-4">Category</h3>
             <div class="space-y-2" id="categoryFilters">
-              ${['All|all', 'Classic Wooden|classic', 'Modern Minimal|modern', 'Vintage|vintage', 'Gallery Walls|gallery', 'Collage|collage', 'Floating|floating'].map(c => {
+              ${['All|all', 'Supercars|supercars', 'Divine Deities|divine', 'Classic Wooden|classic', 'Modern Minimal|modern', 'Vintage|vintage', 'Gallery Walls|gallery', 'Collage|collage', 'Floating|floating'].map(c => {
                 const [name, slug] = c.split('|')
                 const isActive = (slug === 'all' && !category) || slug === category
                 return `
@@ -117,6 +131,7 @@ ${navbar()}
           const prices = [799, 599, 1299, 899, 649, 449, 999, 549, 1099, 749, 899, 1599]
           const cats = ['classic', 'modern', 'vintage', 'modern', 'classic', 'modern', 'floating', 'modern', 'vintage', 'classic', 'modern', 'classic']
           const sale = i % 3 === 0
+          const scarcity = (i + 1) % 5 === 0
           return `
         <div class="product-card group cursor-pointer" data-category="${cats[i]}" data-price="${prices[i]}" data-name="${names[i]}" onclick="navigateTo('/product/${names[i].toLowerCase().replace(/ /g, '-')}')">
           <div class="relative aspect-[3/4] bg-frame-surface border border-frame-border rounded-xl overflow-hidden">
@@ -125,7 +140,8 @@ ${navbar()}
                 <i class="fas fa-image text-2xl sm:text-3xl text-frame-border"></i>
               </div>
             </div>
-            ${sale ? '<span class="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded">SALE</span>' : ''}
+            ${sale ? '<span class="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded z-10">SALE</span>' : ''}
+            ${scarcity ? '<div class="absolute top-2 left-2 z-10"><span class="badge-urgency">ONLY 3 LEFT</span></div>' : ''}
             <div class="absolute top-2 right-2">
               <button class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-frame-bg/50 flex items-center justify-center text-frame-muted hover:text-red-400 transition-colors" onclick="event.stopPropagation(); toggleWishlistItem('product-${i+1}')">
                 <i class="far fa-heart text-xs sm:text-sm"></i>
@@ -137,7 +153,6 @@ ${navbar()}
               </button>
             </div>
           </div>
-          <div class="mt-2 sm:mt-3 px-1">
             <h3 class="font-heading text-xs sm:text-sm font-semibold text-frame-text truncate">${names[i]}</h3>
             <div class="flex items-center gap-2 mt-1">
               <span class="font-mono text-xs sm:text-sm font-bold text-frame-accent">Rs. ${sale ? Math.round(prices[i] * 0.8) : prices[i]}</span>

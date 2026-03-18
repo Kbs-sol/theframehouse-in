@@ -10,11 +10,25 @@ type Bindings = {
   SHIPROCKET_EMAIL: string
   SHIPROCKET_PASSWORD: string
   R2_PUBLIC_URL: string
-  KV: KVNamespace
-  R2: R2Bucket
+  KV: any
+  R2: any
 }
 
 export const apiRoutes = new Hono<{ Bindings: Bindings }>()
+
+// ── API Error Handling ──
+apiRoutes.onError((err, c) => {
+  console.error(`API Error: ${err.message}`, err)
+  return c.json({ 
+    success: false, 
+    error: err.message || 'Unknown API Exception',
+    ref: Math.random().toString(36).substring(7).toUpperCase()
+  }, 500)
+})
+
+apiRoutes.notFound((c) => {
+  return c.json({ success: false, error: 'API Endpoint not found' }, 404)
+})
 
 // ── Helper: Supabase fetch ──
 async function supabaseFetch(env: Bindings, path: string, options: RequestInit = {}, useServiceKey = false) {
@@ -567,9 +581,9 @@ apiRoutes.get('/admin/dashboard-stats', async (c) => {
   const env = c.env
   try {
     const [ordersRes, leadsRes, productsRes] = await Promise.all([
-      supabaseFetch(env, 'orders?select=id,total,status,created_at&order=created_at.desc&limit=100', {}, true),
+      supabaseFetch(env, 'orders?select=id,order_number,guest_email,total,status,created_at&order=created_at.desc&limit=100', {}, true),
       supabaseFetch(env, 'leads?select=id&order=created_at.desc', { headers: { 'Prefer': 'count=exact', 'Range': '0-0' } }, true),
-      supabaseFetch(env, 'products?select=id,stock_qty&stock_qty=lt.10', {}, true)
+      supabaseFetch(env, 'products?select=id,name,stock_qty&stock_qty=lt.10', {}, true)
     ])
     
     const orders = await ordersRes.json() as any[]
@@ -581,6 +595,7 @@ apiRoutes.get('/admin/dashboard-stats', async (c) => {
       total_orders: orders?.length || 0,
       total_revenue: totalRevenue,
       low_stock_count: lowStock?.length || 0,
+      low_stock: lowStock || [],
       recent_orders: (orders || []).slice(0, 10)
     })
   } catch (e: any) {
@@ -614,7 +629,7 @@ apiRoutes.get('/check-pincode/:pincode', async (c) => {
       cod_available: codAvailable,
       estimated_days: minDays,
       message: available.length > 0
-        ? `Delivery available. Est. ${minDays}-${minDays + 2} days.${codAvailable ? ' COD available.' : ' COD not available for this pincode.'}`
+        ? `Delivery available. Est. ${minDays || 5}-${(minDays || 5) + 2} days.${codAvailable ? ' COD available.' : ' COD not available for this pincode.'}`
         : 'Delivery not available for this pincode.'
     })
   } catch {

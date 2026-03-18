@@ -15,8 +15,8 @@ type Bindings = {
   SHIPROCKET_EMAIL: string
   SHIPROCKET_PASSWORD: string
   R2_PUBLIC_URL: string
-  KV: KVNamespace
-  R2: R2Bucket
+  KV: any
+  R2: any
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
@@ -27,11 +27,36 @@ app.use('/api/*', cors())
 // ── API Routes ──
 app.route('/api', apiRoutes)
 
+// ── Global Error Handling ──
+app.onError((err, c) => {
+  console.error(`Global Error: ${err.message}`, err)
+  return c.html(renderPage(pages.errorPage(err.message)), 500)
+})
+
+app.notFound((c) => {
+  return c.html(renderPage(pages.notFoundPage()), 404)
+})
+
 // ── Public Pages ──
 app.get('/', (c) => c.html(renderPage(pages.homePage())))
 app.get('/shop', (c) => c.html(renderPage(pages.shopPage())))
 app.get('/shop/:category', (c) => c.html(renderPage(pages.shopPage(c.req.param('category')))))
-app.get('/product/:slug', (c) => c.html(renderPage(pages.productPage(c.req.param('slug')))))
+app.get('/product/:slug', async (c) => {
+  const slug = c.req.param('slug')
+  let productData = null
+  
+  try {
+    const origin = new globalThis.URL(c.req.url).origin
+    const res = await globalThis.fetch(`${origin}/api/products/${slug}`)
+    if (res.ok) {
+      productData = await res.json()
+    }
+  } catch (e) {
+    globalThis.console.error('Failed to fetch product for SEO:', e)
+  }
+
+  return c.html(renderPage(pages.productPage(slug, productData)))
+})
 app.get('/customise', (c) => c.html(renderPage(pages.customisePage())))
 app.get('/cart', (c) => c.html(renderPage(pages.cartPage())))
 app.get('/checkout', (c) => c.html(renderPage(pages.checkoutPage())))

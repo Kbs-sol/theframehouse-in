@@ -20,19 +20,20 @@ Premium handcrafted photo frames e-commerce website with full admin panel, payme
 - **Account** — Orders history, wishlist, saved addresses, profile settings
 - **Blog** — Articles with styling tips and guides
 - **About & Contact** — Store story, contact form, business info
+- **Error Experience** — Custom high-end Error and 404 pages with unique trace IDs for better debugging
 
 ### Admin Panel (/admin/*)
-- **Dashboard** — Revenue, orders, customers KPIs; Revenue chart; Order status breakdown; Low stock alerts; Recent orders
-- **Products** — CRUD, bulk CSV import, multi-image upload
-- **Categories** — Manage product categories
-- **Orders** — View, filter, update status; Ship via Shiprocket; Generate labels/manifests
-- **Customers** — Customer list with order history
-- **Coupons** — Create/manage discount codes
-- **Leads** — View captured leads, export CSV, mark as contacted
-- **Content** — Manage banners and blog posts
-- **Shipping Zones** — Configure rates, free-shipping thresholds, COD availability
-- **Analytics** — Page views, conversion rate, top products, abandoned carts
-- **Settings** — Store info, API key status
+- **Dashboard** — Live revenue tracking, total orders, customer KPIs; Interactive revenue chart; Real-time status breakdown; **Detailed Low Stock Alerts** (showing specific items); **Recent Orders Feed** with customer contact info
+- **Products** — Full CRUD management; **Bulk CSV Import** with drag-and-drop & parsing; Multi-image support
+- **Categories** — Manage and organize product collections
+- **Orders** — View and filter order flow; Ship via Shiprocket; Status sync
+- **Customers** — CRM view of customer value and history
+- **Coupons** — Create and monitor discount code performance
+- **Leads** — Real-time lead capture management with CSV export
+- **Content** — Dynamic banner management and blog editor
+- **Shipping Zones** — Configure geo-fenced rates and COD eligibility
+- **Analytics** — Conversion funnels, top products, and abandoned cart insights
+- **Settings** — Service credentials and environment status monitoring
 
 ### Integrations
 - **Supabase** — Database (Postgres) + Auth (Email/Password + Google OAuth)

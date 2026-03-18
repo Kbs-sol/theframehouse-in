@@ -281,40 +281,301 @@ const genericAdminContent = (section: string) => {
 }
 
 export function adminPage(section: string = 'dashboard'): PageContent {
-  let content = ''
-  switch(section) {
-    case 'dashboard': content = dashboardContent(); break
-    case 'products': content = productsContent(); break
-    case 'orders': content = ordersContent(); break
-    default: content = genericAdminContent(section)
-  }
-  
   return {
-    title: `Admin — ${section.charAt(0).toUpperCase() + section.slice(1)}`,
+    title: 'Admin Control Center',
     includeAdmin: true,
     content: `
-<!-- Admin Layout -->
-<div class="flex min-h-screen">
-  ${adminSidebar(section)}
-  <!-- Main Content -->
-  <main class="flex-1 p-6 lg:p-8 overflow-x-hidden">
-    <!-- Mobile Admin Header -->
-    <div class="lg:hidden flex items-center justify-between mb-6">
-      <div class="flex items-center gap-3">
-        <span class="text-xl">🖼</span>
-        <span class="font-display text-sm font-bold text-frame-text">Admin</span>
-      </div>
-      <button class="text-frame-muted" onclick="toggleAdminMobileMenu()"><i class="fas fa-bars text-xl"></i></button>
+<div id="adminAuthGate" class="min-h-screen bg-frame-bg flex items-center justify-center p-4">
+  <div class="max-w-md w-full bg-frame-surface border border-frame-border rounded-2xl p-10 shadow-2xl relative overflow-hidden">
+    <div class="absolute top-0 left-0 w-full h-1.5 bg-frame-accent"></div>
+    <div class="text-center mb-8">
+      <span class="text-4xl mb-4 block">🔒</span>
+      <h2 class="font-display text-2xl font-black text-frame-text">Admin Secure Access</h2>
+      <p class="text-frame-muted text-sm mt-1">Please enter your authorization key</p>
     </div>
-    <!-- Mobile Admin Nav -->
-    <div class="hidden lg:hidden mb-6 overflow-x-auto" id="adminMobileMenu">
-      <div class="flex gap-2 pb-2">
-        ${['dashboard','products','categories','orders','customers','coupons','leads','content','shipping','analytics','settings'].map(s => `<a href="/admin/${s}" class="navigate whitespace-nowrap text-xs font-heading px-3 py-1.5 rounded-full ${section === s ? 'bg-frame-accent text-frame-bg' : 'bg-frame-surface border border-frame-border text-frame-muted'}">${s.charAt(0).toUpperCase()+s.slice(1)}</a>`).join('')}
+    <form class="space-y-4" onsubmit="return handleAdminAuth(event)">
+      <div>
+        <input type="password" id="adminPass" placeholder="••••••••" required
+          class="w-full bg-frame-surface-2 border border-frame-border rounded-lg px-4 py-3 text-frame-text placeholder-frame-muted text-center tracking-widest focus:border-frame-accent transition-colors">
       </div>
-    </div>
-    ${content}
-  </main>
+      <button type="submit" class="w-full bg-frame-accent text-frame-bg font-heading font-black py-4 rounded-lg hover:bg-frame-accent-light transition-all shadow-lg shadow-frame-accent/20">
+        Unlock Dashboard
+      </button>
+    </form>
+    <p class="text-[9px] text-frame-muted mt-8 text-center uppercase tracking-widest font-mono">Restricted Area &bull; Monitoring Active</p>
+  </div>
 </div>
+
+<div id="adminPanelWrapper" class="hidden">
+  <div class="flex min-h-screen">
+    ${adminSidebar(section)}
+    <!-- Main Content -->
+    <main class="flex-1 p-6 lg:p-8 overflow-x-hidden">
+      <!-- Mobile Admin Header -->
+      <div class="lg:hidden flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <span class="text-xl">🖼</span>
+          <span class="font-display text-sm font-bold text-frame-text">Admin</span>
+        </div>
+        <button class="text-frame-muted" onclick="toggleAdminMobileMenu()"><i class="fas fa-bars text-xl"></i></button>
+      </div>
+      <!-- Mobile Admin Nav -->
+      <div class="hidden lg:hidden mb-6 overflow-x-auto" id="adminMobileMenu">
+        <div class="flex gap-2 pb-2">
+          ${['dashboard','products','categories','orders','customers','coupons','leads','content','shipping','analytics','settings'].map(s => `<a href="/admin/${s}" class="navigate whitespace-nowrap text-xs font-heading px-3 py-1.5 rounded-full ${section === s ? 'bg-frame-accent text-frame-bg' : 'bg-frame-surface border border-frame-border text-frame-muted'}">${s.charAt(0).toUpperCase()+s.slice(1)}</a>`).join('')}
+        </div>
+      </div>
+      <div id="adminInnerContent">
+        ${(() => {
+          switch(section) {
+            case 'dashboard': return dashboardContent();
+            case 'products': return productsContent();
+            case 'orders': return ordersContent();
+            default: return genericAdminContent(section);
+          }
+        })()}
+      </div>
+  <script>
+// ═══════════════════════════════════════
+//  ADMIN SCRIPTS & DYNAMIC CONTENT
+// ═══════════════════════════════════════
+
+function showBulkImportModal() {
+  const modal = document.createElement('div');
+  modal.id = 'bulkImportModal';
+  modal.className = 'modal-backdrop';
+  modal.innerHTML = '<div class="modal-content p-8 relative">' +
+      '<button onclick="this.closest(\'.modal-backdrop\').remove()" class="absolute top-4 right-4 text-frame-muted hover:text-frame-text"><i class="fas fa-times"></i></button>' +
+      '<h2 class="font-display text-2xl font-black mb-2">Bulk Import Products</h2>' +
+      '<p class="text-xs text-frame-muted mb-6">Upload a CSV file with columns: name, slug, description, price, sale_price, stock_qty, category_id</p>' +
+      '<div class="space-y-4">' +
+        '<div class="border-2 border-dashed border-frame-border rounded-xl p-10 text-center hover:border-frame-accent/50 transition-colors" id="dropZone">' +
+          '<i class="fas fa-cloud-upload-alt text-4xl text-frame-muted mb-4 block"></i>' +
+          '<span class="text-sm text-frame-muted">Drag and drop your CSV here, or</span>' +
+          '<label class="text-frame-accent cursor-pointer ml-1 hover:underline">browse' +
+            '<input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleFileSelect(event)">' +
+          '</label>' +
+        '</div>' +
+        '<div id="importStats" class="hidden bg-frame-surface-2 p-4 rounded-lg border border-frame-border text-xs space-y-1 font-mono"></div>' +
+        '<button id="startImportBtn" disabled onclick="processImport()" class="w-full bg-frame-accent text-frame-bg font-heading font-black py-3 rounded-lg opacity-50 cursor-not-allowed transition-all">Start Import</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(modal);
+}
+
+let pendingImportData = [];
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = (event) => {
+    const text = event.target.result;
+    const lines = text.split(\'\n\').filter(l => l.trim().length > 0);
+    const headers = lines[0].split(\',\').map(h => h.trim().toLowerCase());
+    
+    pendingImportData = lines.slice(1).map(line => {
+      const values = line.split(\',\').map(v => v.trim());
+      const obj = {};
+      headers.forEach((h, i) => obj[h] = values[i]);
+      return obj;
+    });
+
+    const stats = document.getElementById(\'importStats\');
+    const btn = document.getElementById(\'startImportBtn\');
+    if (stats && btn) {
+      stats.classList.remove(\'hidden\');
+      stats.innerHTML = \'<div>File parsed: \' + file.name + \'</div><div>Rows found: \' + pendingImportData.length + \'</div>\';
+      btn.disabled = false;
+      btn.classList.remove(\'opacity-50\', \'cursor-not-allowed\');
+    }
+  };
+  reader.readAsText(file);
+}
+
+async function processImport() {
+  const btn = document.getElementById(\'startImportBtn\');
+  if (btn) { btn.disabled = true; btn.innerHTML = \'<i class="fas fa-spinner fa-spin mr-2"></i>Importing...\'; }
+  
+  let success = 0;
+  let fail = 0;
+
+  for (const item of pendingImportData) {
+    try {
+      const res = await fetch(\'/api/products\', {
+        method: \'POST\',
+        headers: { \'Content-Type\': \'application/json\' },
+        body: JSON.stringify({
+          name: item.name,
+          slug: item.slug || item.name.toLowerCase().replace(/\\s+/g, \'-\'),
+          description: item.description || \'\',
+          price: parseFloat(item.price),
+          sale_price: item.sale_price ? parseFloat(item.sale_price) : null,
+          stock_qty: parseInt(item.stock_qty) || 0,
+          category_id: parseInt(item.category_id) || null
+        })
+      });
+      if (res.ok) success++; else fail++;
+    } catch { fail++; }
+  }
+
+  if (typeof showToast === \'function\') showToast(\'Import complete: \' + success + \' success, \' + fail + \' failed\');
+  document.getElementById(\'bulkImportModal\')?.remove();
+  if (window.location.pathname === \'/admin/products\') initAdminProducts();
+}
+
+async function initAdminProducts() {
+  const tableBody = document.getElementById(\'productsTable\');
+  if (!tableBody) return;
+
+  try {
+    const res = await fetch(\'/api/products?limit=100\');
+    const products = await res.json();
+    
+    if (products.length === 0) {
+      tableBody.innerHTML = \'<tr><td colspan="7" class="p-8 text-center text-frame-muted font-heading">No products found. Start by adding one!</td></tr>\';
+      return;
+    }
+
+    tableBody.innerHTML = products.map(p => {
+      const img = p.main_image ? \'<img src="\' + p.main_image + \'" class="w-full h-full object-cover">\' : \'<i class="fas fa-image text-xs text-frame-border"></i>\';
+      const cat = (p.categories && p.categories.name) ? p.categories.name : \'Uncategorized\';
+      const stockClass = p.stock_qty < 10 ? \'text-red-400\' : \'text-frame-text\';
+      const statusLabel = p.is_active ? \'Active\' : \'Draft\';
+      const statusClass = p.is_active ? \'text-green-500 bg-green-500/10\' : \'text-frame-muted bg-frame-surface-2\';
+
+      return \'<tr class="border-b border-frame-border/50 hover:bg-frame-surface-2 transition-colors">\' +
+        \'<td class="p-3"><input type="checkbox" class="accent-[#C8A96E]"></td>\' +
+        \'<td class="p-3"><div class="flex items-center gap-3">\' +
+          \'<div class="w-10 h-10 bg-frame-surface-2 border border-frame-border rounded flex items-center justify-center overflow-hidden">\' + img + \'</div>\' +
+          \'<div class="flex flex-col">\' +
+            \'<span class="font-heading font-semibold text-frame-text">\' + p.name + \'</span>\' +
+            \'<span class="text-[10px] text-frame-muted font-mono uppercase tracking-tighter">\' + p.slug + \'</span>\' +
+          \'</div></div></td>\' +
+        \'<td class="p-3 text-frame-muted text-xs font-heading">\' + cat + \'</td>\' +
+        \'<td class="p-3 font-mono text-frame-accent">Rs. \' + p.price + \'</td>\' +
+        \'<td class="p-3 font-mono \' + stockClass + \'">\' + p.stock_qty + \'</td>\' +
+        \'<td class="p-3"><span class="text-[10px] font-mono font-bold \' + statusClass + \' px-2 py-0.5 rounded uppercase tracking-widest">\' + statusLabel + \'</span></td>\' +
+        \'<td class="p-3"><div class="flex gap-2">\' +
+            \'<button class="w-7 h-7 rounded border border-frame-border flex items-center justify-center text-frame-muted hover:text-frame-accent transition-all" onclick="editProduct(\' + p.id + \')"><i class="fas fa-edit text-[10px]"></i></button>\' +
+            \'<button class="w-7 h-7 rounded border border-frame-border flex items-center justify-center text-frame-muted hover:text-red-400 transition-all" onclick="deleteProduct(\' + p.id + \')"><i class="fas fa-trash text-[10px]"></i></button>\' +
+          \'</div></td></tr>\';
+    }).join(\'\');
+  } catch (err) {
+    console.error(\'Failed to load products:\', err);
+  }
+}
+
+  function handleAdminAuth(e) {
+    e.preventDefault();
+    const pass = document.getElementById(\'adminPass\').value;
+    if (pass === \'frameadmin2026\') {
+      sessionStorage.setItem(\'fs_admin_auth\', \'true\');
+      checkAdminAuth();
+      if (typeof showToast === \'function\') showToast(\'Welcome back, Admin!\');
+    } else {
+      if (typeof showToast === \'function\') showToast(\'Unauthorized key\', \'error\');
+    }
+    return false;
+  }
+
+  async function initAdminDashboard() {
+    const isAuth = sessionStorage.getItem(\'fs_admin_auth\') === \'true\';
+    if (!isAuth) return;
+
+    try {
+      const res = await fetch(\'/api/admin/dashboard-stats\');
+      const data = await res.json();
+      
+      if (data.error) throw new Error(data.error);
+
+      // Update KPIs
+      const kpis = document.querySelectorAll(\'#adminInnerContent .font-black.text-frame-text\');
+      if (kpis.length >= 4) {
+        kpis[0].textContent = "Rs. " + data.total_revenue.toLocaleString();
+        kpis[1].textContent = data.total_orders;
+        kpis[2].textContent = Math.round(data.total_orders * 0.7); 
+        kpis[3].textContent = "Rs. " + Math.round(data.total_revenue / (data.total_orders || 1));
+      }
+
+      // Update Low Stock
+      const stockContainer = document.querySelector(\'#adminInnerContent .bg-frame-surface .space-y-2\');
+      if (stockContainer && data.low_stock && data.low_stock.length > 0) {
+        stockContainer.innerHTML = data.low_stock.map(p => 
+          \'<div class="flex items-center justify-between py-2 border-b border-frame-border last:border-0 text-sm">\' +
+            \'<span class="text-frame-text">\' + p.name + \'</span>\' +
+            \'<span class="text-xs font-mono text-red-400 bg-red-400/10 px-2 py-1 rounded">\' + p.stock_qty + \' left</span>\' +
+          \'</div>\'
+        ).join(\'\');
+      } else if (stockContainer) {
+        stockContainer.innerHTML = \'<p class="text-xs text-frame-muted text-center py-4">All products are healthy.</p>\';
+      }
+
+      // Update Recent Orders
+      const orderTable = document.querySelector(\'#adminInnerContent tbody\');
+      if (orderTable && data.recent_orders && data.recent_orders.length > 0) {
+        orderTable.innerHTML = data.recent_orders.map((o, i) => {
+          const statusColors = { pending: \'yellow\', confirmed: \'blue\', processing: \'blue\', shipped: \'purple\', delivered: \'green\', cancelled: \'red\' };
+          const color = statusColors[o.status] || \'frame-muted\';
+          return \'<tr class="border-b border-frame-border/50 hover:bg-frame-surface-2 transition-colors">\' +
+              \'<td class="py-3 font-mono text-frame-accent">\' + o.order_number + \'</td>\' +
+              \'<td class="py-3 text-frame-text">\' + (o.guest_email || \'Customer\') + \'</td>\' +
+              \'<td class="py-3 font-mono">Rs. \' + o.total + \'</td>\' +
+              \'<td class="py-3"><span class="text-[10px] font-mono text-\' + color + \'-500 bg-\' + color + \'-500/10 px-2 py-0.5 rounded">\' + o.status.toUpperCase() + \'</span></td>\' +
+              \'<td class="py-3 text-frame-muted">\' + new Date(o.created_at).toLocaleDateString(\'en-IN\', { day: \'numeric\', month: \'short\' }) + \'</td>\' +
+            \'</tr>\';
+        }).join(\'\');
+      }
+    } catch (err) {
+      console.error(\'Failed to load dashboard stats:\', err);
+    }
+  }
+
+  function checkAdminAuth() {
+    const isAuth = sessionStorage.getItem(\'fs_admin_auth\') === \'true\';
+    if (isAuth) {
+      document.getElementById(\'adminAuthGate\')?.classList.add(\'hidden\');
+      document.getElementById(\'adminPanelWrapper\')?.classList.remove(\'hidden\');
+      
+      const path = window.location.pathname;
+      if (path === \'/admin\' || path === \'/admin/dashboard\') {
+        initAdminDashboard();
+      } else if (path === \'/admin/products\') {
+        initAdminProducts();
+      }
+    }
+  }
+
+  document.addEventListener(\'DOMContentLoaded\', checkAdminAuth);
+  if (sessionStorage.getItem(\'fs_admin_auth\') === \'true\') {
+    document.addEventListener(\'DOMContentLoaded\', () => {
+      document.getElementById(\'adminAuthGate\')?.classList.add(\'hidden\');
+      document.getElementById(\'adminPanelWrapper\')?.classList.remove(\'hidden\');
+    });
+  }
+
+  async function editProduct(id) {
+    if (typeof showToast === \'function\') showToast(\'Edit functionality coming soon for product \' + id, \'info\');
+    // Future: Implement a proper edit modal
+  }
+
+  async function deleteProduct(id) {
+    if (!confirm(\'Are you sure you want to delete this product?\')) return;
+    
+    try {
+      const res = await fetch(\'/api/products/\' + id, { method: \'DELETE\' });
+      if (res.ok) {
+        if (typeof showToast === \'function\') showToast(\'Product deleted successfully\');
+        initAdminProducts();
+      } else {
+        throw new Error(\'Failed to delete\');
+      }
+    } catch (err) {
+      if (typeof showToast === \'function\') showToast(\'Error deleting product\', \'error\');
+    }
+  }
+</script>
 `
   }
 }

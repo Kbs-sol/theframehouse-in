@@ -1,13 +1,27 @@
 // ── Shared UI Components ──
+import { CATEGORIES, SITE_CONFIG } from '../constants'
 
 export const navbar = () => `
 <!-- Announcement Bar -->
-<div class="bg-frame-accent text-frame-bg text-center py-2 text-xs font-heading font-semibold tracking-wider uppercase" id="announcementBar">
-  <span>Free Shipping on Orders Above Rs. 999</span>
-  <span class="mx-4">|</span>
-  <span>Handcrafted with Love</span>
-  <span class="mx-4">|</span>
-  <span>COD Available</span>
+<div class="bg-frame-accent text-frame-bg text-center py-2 text-[10px] sm:text-xs font-heading font-black tracking-[0.2em] uppercase overflow-hidden" id="announcementBar">
+  <div class="marquee-track flex gap-12 whitespace-nowrap">
+    <span>Free Shipping on Orders Above ${SITE_CONFIG.currencySymbol} ${SITE_CONFIG.freeShippingThreshold}</span>
+    <span>•</span>
+    <span>Premium Handcrafted Quality</span>
+    <span>•</span>
+    <span>COD Available Nationwide</span>
+    <span>•</span>
+    <span>Limited Edition Frames Selling Fast</span>
+    <span>•</span>
+    <!-- Duplicate for loop to ensure seamless transition -->
+    <span>Free Shipping on Orders Above Rs. 999</span>
+    <span>•</span>
+    <span>Premium Handcrafted Quality</span>
+    <span>•</span>
+    <span>COD Available Nationwide</span>
+    <span>•</span>
+    <span>Limited Edition Frames Selling Fast</span>
+  </div>
 </div>
 
 <!-- Navigation -->
@@ -32,12 +46,8 @@ export const navbar = () => `
             Categories <i class="fas fa-chevron-down text-[10px] transition-transform group-hover:rotate-180"></i>
           </button>
           <div class="absolute top-full left-0 mt-2 w-56 bg-frame-surface border border-frame-border rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 py-2">
-            <a href="/shop/classic" class="navigate block px-4 py-2.5 text-sm text-frame-muted hover:text-frame-text hover:bg-frame-surface-2 transition-colors">Classic Wooden</a>
-            <a href="/shop/modern" class="navigate block px-4 py-2.5 text-sm text-frame-muted hover:text-frame-text hover:bg-frame-surface-2 transition-colors">Modern Minimal</a>
-            <a href="/shop/vintage" class="navigate block px-4 py-2.5 text-sm text-frame-muted hover:text-frame-text hover:bg-frame-surface-2 transition-colors">Vintage Collection</a>
-            <a href="/shop/gallery" class="navigate block px-4 py-2.5 text-sm text-frame-muted hover:text-frame-text hover:bg-frame-surface-2 transition-colors">Gallery Walls</a>
-            <a href="/shop/collage" class="navigate block px-4 py-2.5 text-sm text-frame-muted hover:text-frame-text hover:bg-frame-surface-2 transition-colors">Collage Frames</a>
-            <a href="/shop/floating" class="navigate block px-4 py-2.5 text-sm text-frame-muted hover:text-frame-text hover:bg-frame-surface-2 transition-colors">Floating Frames</a>
+            ${CATEGORIES.map(cat => `
+            <a href="/shop/${cat.slug}" class="navigate block px-4 py-2.5 text-sm text-frame-muted hover:text-frame-text hover:bg-frame-surface-2 transition-colors">${cat.name}</a>`).join('')}
           </div>
         </div>
         <a href="/customise" class="navigate font-heading text-sm font-medium text-frame-accent hover:text-frame-accent-light transition-colors" data-page="/customise">Custom Frames</a>
@@ -155,7 +165,12 @@ export const footer = () => `
           <li><a href="/contact" class="navigate text-frame-muted text-sm hover:text-frame-accent transition-colors">Contact Us</a></li>
           <li><a href="/about" class="navigate text-frame-muted text-sm hover:text-frame-accent transition-colors">About Us</a></li>
           <li><a href="#" class="text-frame-muted text-sm hover:text-frame-accent transition-colors">Shipping Policy</a></li>
-          <li><a href="#" class="text-frame-muted text-sm hover:text-frame-accent transition-colors">Returns & Refunds</a></li>
+          <li>
+            <div class="text-frame-muted text-[11px] leading-tight mb-1">
+              <span class="text-frame-accent font-bold">Policy:</span> Custom builds are non-returnable. Exchanges only for defects with an unboxing video.
+            </div>
+            <a href="#" class="navigate text-frame-text text-sm font-bold hover:text-frame-accent transition-colors">Returns & Exchanges</a>
+          </li>
           <li><a href="#" class="text-frame-muted text-sm hover:text-frame-accent transition-colors">FAQs</a></li>
         </ul>
       </div>

@@ -1,4 +1,4 @@
-# 🖼 Photo Frame Store
+# 🖼 The Frame House
 
 Premium handcrafted photo frames e-commerce website with full admin panel, payment integration, and automated logistics.
 
